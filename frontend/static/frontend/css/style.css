@@ -1179,7 +1179,8 @@ textarea.form-control {
 .footer-nav {
     display: flex;
     justify-content: center;
-    gap: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
     margin-bottom: 2rem;
 }
 
