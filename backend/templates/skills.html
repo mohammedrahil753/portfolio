@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Skills Settings — MR. Admin{% endblock %}
+
+{% block content %}
+<div class="dash-page-header">
+    <h1>Portfolio Settings</h1>
+    <p>Manage the dynamic elements displayed on your portfolio website.</p>
+</div>
+
+<!-- Top tab navigation links -->
+<div class="portfolio-tabs">
+    <a href="{% url 'projects' %}" class="portfolio-tab-item {% if active_page == 'projects' %}active{% endif %}">Projects</a>
+    <a href="{% url 'skills' %}" class="portfolio-tab-item {% if active_page == 'skills' %}active{% endif %}">Skills</a>
+    <a href="{% url 'experience' %}" class="portfolio-tab-item {% if active_page == 'experience' %}active{% endif %}">Experience</a>
+    <a href="{% url 'education' %}" class="portfolio-tab-item {% if active_page == 'education' %}active{% endif %}">Education</a>
+</div>
+
+<div class="dash-grid-2">
+    <!-- Add Skill Form Card -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h2 class="dash-card-title" id="form-card-title">Add New Skill</h2>
+        </div>
+        
+        <form method="POST" id="skill-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="form-action" value="add">
+            <input type="hidden" name="skill_id" id="form-skill-id" value="">
+            
+            <div class="form-group">
+                <label for="name">Skill Name</label>
+                <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Django" required>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" class="form-control" required>
+                    <option value="" disabled selected>Select category</option>
+                    <option value="Languages">Languages</option>
+                    <option value="Backend">Backend</option>
+                    <option value="Frontend">Frontend</option>
+                    <option value="Databases">Databases</option>
+                    <option value="Tools">Tools</option>
+                    <option value="Deployment">Deployment</option>
+                    <option value="Concepts">Concepts</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button type="submit" id="submit-btn" class="btn btn-primary" style="flex: 1;">Add Skill Item</button>
+                <button type="button" id="cancel-btn" class="btn btn-secondary" style="display: none; flex: 1;" onclick="cancelEdit()">Cancel Edit</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Active Skills List Card -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h2 class="dash-card-title">Current Skills</h2>
+        </div>
+        
+        <div class="dash-table-wrapper">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Skill Name</th>
+                        <th>Category</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if skills %}
+                        {% for skill in skills %}
+                        <tr>
+                            <td><strong>{{ skill.name }}</strong></td>
+                            <td><span style="font-size: 0.85rem; color: var(--text-muted);">{{ skill.category }}</span></td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; margin-right: 0.25rem;" onclick="editSkill('{{ skill.id }}', '{{ skill.name|escapejs }}', '{{ skill.category|escapejs }}')">Edit</button>
+                                <form method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this skill?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="skill_id" value="{{ skill.id }}">
+                                    <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+                                No skills added yet. Falling back to default frontend values.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function editSkill(id, name, category) {
+    document.getElementById('form-action').value = 'edit';
+    document.getElementById('form-skill-id').value = id;
+    document.getElementById('name').value = name;
+    document.getElementById('category').value = category;
+    
+    document.getElementById('form-card-title').textContent = 'Edit Skill';
+    document.getElementById('submit-btn').textContent = 'Save Skill Item';
+    document.getElementById('cancel-btn').style.display = 'inline-flex';
+    
+    document.getElementById('form-card-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelEdit() {
+    document.getElementById('form-action').value = 'add';
+    document.getElementById('form-skill-id').value = '';
+    document.getElementById('name').value = '';
+    document.getElementById('category').value = '';
+    
+    document.getElementById('form-card-title').textContent = 'Add New Skill';
+    document.getElementById('submit-btn').textContent = 'Add Skill Item';
+    document.getElementById('cancel-btn').style.display = 'none';
+}
+</script>
+{% endblock %}

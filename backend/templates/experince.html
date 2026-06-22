@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Experience Settings — MR. Admin{% endblock %}
+
+{% block content %}
+<div class="dash-page-header">
+    <h1>Portfolio Settings</h1>
+    <p>Manage the dynamic elements displayed on your portfolio website.</p>
+</div>
+
+<!-- Top tab navigation links -->
+<div class="portfolio-tabs">
+    <a href="{% url 'projects' %}" class="portfolio-tab-item {% if active_page == 'projects' %}active{% endif %}">Projects</a>
+    <a href="{% url 'skills' %}" class="portfolio-tab-item {% if active_page == 'skills' %}active{% endif %}">Skills</a>
+    <a href="{% url 'experience' %}" class="portfolio-tab-item {% if active_page == 'experience' %}active{% endif %}">Experience</a>
+    <a href="{% url 'education' %}" class="portfolio-tab-item {% if active_page == 'education' %}active{% endif %}">Education</a>
+</div>
+
+<div class="dash-grid-1">
+    <!-- Add Experience Form Card -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h2 class="dash-card-title" id="form-card-title">Add Work Experience</h2>
+        </div>
+        
+        <form method="POST" id="experience-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="form-action" value="add">
+            <input type="hidden" name="exp_id" id="form-exp-id" value="">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;">
+                <div class="form-group">
+                    <label for="role">Role / Job Title</label>
+                    <input type="text" id="role" name="role" class="form-control" placeholder="e.g. Python Full Stack Developer Intern" required>
+                </div>
+                <div class="form-group">
+                    <label for="company">Company / Organization</label>
+                    <input type="text" id="company" name="company" class="form-control" placeholder="e.g. Zoople Technologies" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;">
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" class="form-control" placeholder="e.g. Calicut, Kerala">
+                </div>
+                <div class="form-group">
+                    <label for="duration">Duration</label>
+                    <input type="text" id="duration" name="duration" class="form-control" placeholder="e.g. Dec 2024 - May 2025" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Job Description (Enter bullet points on separate lines)</label>
+                <textarea id="description" name="description" class="form-control" placeholder="Engineered full-stack travel booking platforms...&#10;Structured relational database schemas..." style="min-height: 120px;" required></textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button type="submit" id="submit-btn" class="btn btn-primary" style="flex: 1;">Add Experience Entry</button>
+                <button type="button" id="cancel-btn" class="btn btn-secondary" style="display: none; flex: 1;" onclick="cancelEdit()">Cancel Edit</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Active Experience List Card -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h2 class="dash-card-title">Current Experience Timeline</h2>
+        </div>
+        
+        <div class="dash-table-wrapper">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Job Role & Company</th>
+                        <th>Location & Duration</th>
+                        <th>Key Highlights</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if experiences %}
+                        {% for exp in experiences %}
+                        <tr>
+                            <td>
+                                <strong>{{ exp.role }}</strong><br>
+                                <span style="color: var(--primary-light); font-weight: 500;">{{ exp.company }}</span>
+                            </td>
+                            <td>
+                                {{ exp.location }}<br>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);">{{ exp.duration }}</span>
+                            </td>
+                            <td>
+                                <ul style="padding-left: 1rem; font-size: 0.85rem; color: var(--text-main); margin: 0;">
+                                    {% for line in exp.description.splitlines %}
+                                        {% if line.strip %}
+                                        <li>{{ line }}</li>
+                                        {% endif %}
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                            <td style="text-align: right; vertical-align: top; white-space: nowrap;">
+                                <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; margin-right: 0.25rem;" onclick="editExperience('{{ exp.id }}', '{{ exp.role|escapejs }}', '{{ exp.company|escapejs }}', '{{ exp.location|escapejs }}', '{{ exp.duration|escapejs }}', '{{ exp.description|escapejs }}')">Edit</button>
+                                <form method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this experience entry?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="exp_id" value="{{ exp.id }}">
+                                    <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+                                No experience entries added yet. Falling back to default static resume entries.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function editExperience(id, role, company, location, duration, description) {
+    document.getElementById('form-action').value = 'edit';
+    document.getElementById('form-exp-id').value = id;
+    document.getElementById('role').value = role;
+    document.getElementById('company').value = company;
+    document.getElementById('location').value = location;
+    document.getElementById('duration').value = duration;
+    document.getElementById('description').value = description;
+    
+    document.getElementById('form-card-title').textContent = 'Edit Work Experience';
+    document.getElementById('submit-btn').textContent = 'Save Experience Entry';
+    document.getElementById('cancel-btn').style.display = 'inline-flex';
+    
+    // Scroll to the form card smoothly
+    document.getElementById('form-card-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelEdit() {
+    document.getElementById('form-action').value = 'add';
+    document.getElementById('form-exp-id').value = '';
+    document.getElementById('role').value = '';
+    document.getElementById('company').value = '';
+    document.getElementById('location').value = '';
+    document.getElementById('duration').value = '';
+    document.getElementById('description').value = '';
+    
+    document.getElementById('form-card-title').textContent = 'Add Work Experience';
+    document.getElementById('submit-btn').textContent = 'Add Experience Entry';
+    document.getElementById('cancel-btn').style.display = 'none';
+}
+</script>
+{% endblock %}

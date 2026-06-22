@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Education Settings — MR. Admin{% endblock %}
+
+{% block content %}
+<div class="dash-page-header">
+    <h1>Portfolio Settings</h1>
+    <p>Manage the dynamic elements displayed on your portfolio website.</p>
+</div>
+
+<!-- Top tab navigation links -->
+<div class="portfolio-tabs">
+    <a href="{% url 'projects' %}" class="portfolio-tab-item {% if active_page == 'projects' %}active{% endif %}">Projects</a>
+    <a href="{% url 'skills' %}" class="portfolio-tab-item {% if active_page == 'skills' %}active{% endif %}">Skills</a>
+    <a href="{% url 'experience' %}" class="portfolio-tab-item {% if active_page == 'experience' %}active{% endif %}">Experience</a>
+    <a href="{% url 'education' %}" class="portfolio-tab-item {% if active_page == 'education' %}active{% endif %}">Education</a>
+</div>
+
+<!-- Grid section: Left column has forms, Right column has lists -->
+<div class="dash-grid-2">
+
+    <!-- Form Section -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Add Education Form Card -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h2 class="dash-card-title" id="edu-form-title">Add Education</h2>
+            </div>
+            <form method="POST" id="edu-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" id="edu-action" value="add_education">
+                <input type="hidden" name="edu_id" id="edu-id" value="">
+                
+                <div class="form-group">
+                    <label for="degree">Degree / Course Name</label>
+                    <input type="text" id="degree" name="degree" class="form-control" placeholder="e.g. B.Tech, Electronics & Communication Engineering" required>
+                </div>
+                <div class="form-group">
+                    <label for="institution">Institution / Board</label>
+                    <input type="text" id="institution" name="institution" class="form-control" placeholder="e.g. Al Ameen Engineering College" required>
+                </div>
+                <div class="form-group">
+                    <label for="edu_location">Location (Optional)</label>
+                    <input type="text" id="edu_location" name="location" class="form-control" placeholder="e.g. Palakkad, India">
+                </div>
+                <div class="form-group">
+                    <label for="edu_duration">Duration</label>
+                    <input type="text" id="edu_duration" name="duration" class="form-control" placeholder="e.g. Nov 2021 – Jun 2025" required>
+                </div>
+                <div class="form-group">
+                    <label for="details">Additional Details (Optional)</label>
+                    <input type="text" id="details" name="details" class="form-control" placeholder="e.g. CGPA: 6.43/10">
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="submit" id="edu-submit-btn" class="btn btn-primary" style="flex: 1;">Add Education</button>
+                    <button type="button" id="edu-cancel-btn" class="btn btn-secondary" style="display: none; flex: 1;" onclick="cancelEduEdit()">Cancel Edit</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Add Certification Form Card -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h2 class="dash-card-title" id="cert-form-title">Add Certification</h2>
+            </div>
+            <form method="POST" id="cert-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" id="cert-action" value="add_certification">
+                <input type="hidden" name="cert_id" id="cert-id" value="">
+                
+                <div class="form-group">
+                    <label for="cert_title">Certification Title</label>
+                    <input type="text" id="cert_title" name="title" class="form-control" placeholder="e.g. Python Full Stack Development" required>
+                </div>
+                <div class="form-group">
+                    <label for="authority">Issuing Authority</label>
+                    <input type="text" id="authority" name="authority" class="form-control" placeholder="e.g. Zoople Technologies" required>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="submit" id="cert-submit-btn" class="btn btn-primary" style="flex: 1;">Add Certification</button>
+                    <button type="button" id="cert-cancel-btn" class="btn btn-secondary" style="display: none; flex: 1;" onclick="cancelCertEdit()">Cancel Edit</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Add Award Form Card -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h2 class="dash-card-title" id="award-form-title">Add Award / Achievement</h2>
+            </div>
+            <form method="POST" id="award-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" id="award-action" value="add_award">
+                <input type="hidden" name="award_id" id="award-id" value="">
+                
+                <div class="form-group">
+                    <label for="award_title">Award Title</label>
+                    <input type="text" id="award_title" name="title" class="form-control" placeholder="e.g. Lineman Safety Circuit Breaker Project" required>
+                </div>
+                <div class="form-group">
+                    <label for="subtitle">subtitle / Venue</label>
+                    <input type="text" id="subtitle" name="subtitle" class="form-control" placeholder="e.g. 2nd Prize & Academic Excellence — College Tech Fest" required>
+                </div>
+                <div class="form-group">
+                    <label for="award_description">Brief Description</label>
+                    <textarea id="award_description" name="description" class="form-control" placeholder="Describe the achievement..." style="min-height: 80px;" required></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="submit" id="award-submit-btn" class="btn btn-primary" style="flex: 1;">Add Award</button>
+                    <button type="button" id="award-cancel-btn" class="btn btn-secondary" style="display: none; flex: 1;" onclick="cancelAwardEdit()">Cancel Edit</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Active List Section -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Education List Card -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h2 class="dash-card-title">Current Education History</h2>
+            </div>
+            <div class="dash-table-wrapper">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Degree & Institution</th>
+                            <th>Details</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if educations %}
+                            {% for edu in educations %}
+                            <tr>
+                                <td>
+                                    <strong>{{ edu.degree }}</strong><br>
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">{{ edu.institution }}</span>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.85rem;">{{ edu.duration }}</span><br>
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">{{ edu.details }}</span>
+                                </td>
+                                <td style="text-align: right; white-space: nowrap; vertical-align: top;">
+                                    <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; margin-right: 0.25rem;" onclick="editEducation('{{ edu.id }}', '{{ edu.degree|escapejs }}', '{{ edu.institution|escapejs }}', '{{ edu.location|escapejs }}', '{{ edu.duration|escapejs }}', '{{ edu.details|escapejs }}')">Edit</button>
+                                    <form method="POST" style="display: inline;" onsubmit="return confirm('Delete this education item?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_education">
+                                        <input type="hidden" name="edu_id" value="{{ edu.id }}">
+                                        <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+                                    No education records. Falling back to default static resume values.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Certifications List Card -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h2 class="dash-card-title">Current Certifications</h2>
+            </div>
+            <div class="dash-table-wrapper">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Certification Title</th>
+                            <th>Authority</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if certifications %}
+                            {% for cert in certifications %}
+                            <tr>
+                                <td><strong>{{ cert.title }}</strong></td>
+                                <td><span style="font-size: 0.85rem; color: var(--text-muted);">{{ cert.authority }}</span></td>
+                                <td style="text-align: right; white-space: nowrap; vertical-align: top;">
+                                    <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; margin-right: 0.25rem;" onclick="editCertification('{{ cert.id }}', '{{ cert.title|escapejs }}', '{{ cert.authority|escapejs }}')">Edit</button>
+                                    <form method="POST" style="display: inline;" onsubmit="return confirm('Delete this certification?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_certification">
+                                        <input type="hidden" name="cert_id" value="{{ cert.id }}">
+                                        <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+                                    No certifications. Falling back to default static resume values.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Awards List Card -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h2 class="dash-card-title">Current Awards / Achievements</h2>
+            </div>
+            <div class="dash-table-wrapper">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Title & Subtitle</th>
+                            <th>Description</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if awards %}
+                            {% for award in awards %}
+                            <tr>
+                                <td>
+                                    <strong>{{ award.title }}</strong><br>
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">{{ award.subtitle }}</span>
+                                </td>
+                                <td><span style="font-size: 0.85rem; color: var(--text-main);">{{ award.description }}</span></td>
+                                <td style="text-align: right; white-space: nowrap; vertical-align: top;">
+                                    <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; margin-right: 0.25rem;" onclick="editAward('{{ award.id }}', '{{ award.title|escapejs }}', '{{ award.subtitle|escapejs }}', '{{ award.description|escapejs }}')">Edit</button>
+                                    <form method="POST" style="display: inline;" onsubmit="return confirm('Delete this award?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_award">
+                                        <input type="hidden" name="award_id" value="{{ award.id }}">
+                                        <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+                                    No awards recorded. Falling back to default static resume values.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+// Education Edit Functions
+function editEducation(id, degree, institution, location, duration, details) {
+    document.getElementById('edu-action').value = 'edit_education';
+    document.getElementById('edu-id').value = id;
+    document.getElementById('degree').value = degree;
+    document.getElementById('institution').value = institution;
+    document.getElementById('edu_location').value = location;
+    document.getElementById('edu_duration').value = duration;
+    document.getElementById('details').value = details;
+    
+    document.getElementById('edu-form-title').textContent = 'Edit Education';
+    document.getElementById('edu-submit-btn').textContent = 'Save Education';
+    document.getElementById('edu-cancel-btn').style.display = 'inline-flex';
+    
+    document.getElementById('edu-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelEduEdit() {
+    document.getElementById('edu-action').value = 'add_education';
+    document.getElementById('edu-id').value = '';
+    document.getElementById('degree').value = '';
+    document.getElementById('institution').value = '';
+    document.getElementById('edu_location').value = '';
+    document.getElementById('edu_duration').value = '';
+    document.getElementById('details').value = '';
+    
+    document.getElementById('edu-form-title').textContent = 'Add Education';
+    document.getElementById('edu-submit-btn').textContent = 'Add Education';
+    document.getElementById('edu-cancel-btn').style.display = 'none';
+}
+
+// Certification Edit Functions
+function editCertification(id, title, authority) {
+    document.getElementById('cert-action').value = 'edit_certification';
+    document.getElementById('cert-id').value = id;
+    document.getElementById('cert_title').value = title;
+    document.getElementById('authority').value = authority;
+    
+    document.getElementById('cert-form-title').textContent = 'Edit Certification';
+    document.getElementById('cert-submit-btn').textContent = 'Save Certification';
+    document.getElementById('cert-cancel-btn').style.display = 'inline-flex';
+    
+    document.getElementById('cert-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelCertEdit() {
+    document.getElementById('cert-action').value = 'add_certification';
+    document.getElementById('cert-id').value = '';
+    document.getElementById('cert_title').value = '';
+    document.getElementById('authority').value = '';
+    
+    document.getElementById('cert-form-title').textContent = 'Add Certification';
+    document.getElementById('cert-submit-btn').textContent = 'Add Certification';
+    document.getElementById('cert-cancel-btn').style.display = 'none';
+}
+
+// Award Edit Functions
+function editAward(id, title, subtitle, description) {
+    document.getElementById('award-action').value = 'edit_award';
+    document.getElementById('award-id').value = id;
+    document.getElementById('award_title').value = title;
+    document.getElementById('subtitle').value = subtitle;
+    document.getElementById('award_description').value = description;
+    
+    document.getElementById('award-form-title').textContent = 'Edit Award / Achievement';
+    document.getElementById('award-submit-btn').textContent = 'Save Award';
+    document.getElementById('award-cancel-btn').style.display = 'inline-flex';
+    
+    document.getElementById('award-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelAwardEdit() {
+    document.getElementById('award-action').value = 'add_award';
+    document.getElementById('award-id').value = '';
+    document.getElementById('award_title').value = '';
+    document.getElementById('subtitle').value = '';
+    document.getElementById('award_description').value = '';
+    
+    document.getElementById('award-form-title').textContent = 'Add Award / Achievement';
+    document.getElementById('award-submit-btn').textContent = 'Add Award';
+    document.getElementById('award-cancel-btn').style.display = 'none';
+}
+</script>
+{% endblock %}

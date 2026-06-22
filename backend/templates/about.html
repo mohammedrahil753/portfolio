@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile Settings — MR. Admin{% endblock %}
+
+{% block content %}
+<div class="dash-page-header">
+    <h1>Profile & Bio Settings</h1>
+    <p>Manage the professional bio, contact details, and social links displayed on your portfolio homepage.</p>
+</div>
+
+<form method="POST" action="{% url 'about' %}"
+    style="max-width: 850px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem;">
+    {% csrf_token %}
+
+    <!-- Panel 1: General Information -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h2 class="dash-card-title">General Info Settings</h2>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            Set your public job title and basic contact information.
+        </p>
+
+        <div class="dash-grid-2">
+            <div class="form-group">
+                <label for="title">Professional Title</label>
+                <input type="text" id="title" name="title" class="form-control"
+                    placeholder="Python Full Stack Developer" value="{{ profile.title|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" class="form-control" placeholder="Calicut, Kerala"
+                    value="{{ profile.location|default:'' }}">
+            </div>
+        </div>
+
+        <div class="dash-grid-2">
+            <div class="form-group">
+                <label for="email">Public Email</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="example@gmail.com"
+                    value="{{ profile.email|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="phone_number">Phone Number</label>
+                <input type="text" id="phone_number" name="phone_number" class="form-control"
+                    placeholder="+91 8075244418" value="{{ profile.phone_number|default:'' }}">
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel 2: Professional Summary -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h2 class="dash-card-title">About Section Summary</h2>
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            Manage the Professional Summary / Bio text displayed on your public homepage. Deleting the bio will
+            completely hide the About section from the homepage.
+        </p>
+
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="bio">Professional Summary / Bio Text</label>
+            <textarea id="bio" name="bio" class="form-control" placeholder="Write your professional bio..."
+                style="min-height: 200px;">{{ profile.bio|default:'' }}</textarea>
+        </div>
+    </div>
+
+    <!-- Panel 3: Social Links -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h2 class="dash-card-title">Social Media Links</h2>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            Configure URLs to your personal professional profiles and chat tools.
+        </p>
+
+        <div class="dash-grid-2">
+            <div class="form-group">
+                <label for="linkedin_url">LinkedIn URL</label>
+                <input type="url" id="linkedin_url" name="linkedin_url" class="form-control"
+                    placeholder="https://linkedin.com/in/..." value="{{ profile.linkedin_url|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="github_url">GitHub URL</label>
+                <input type="url" id="github_url" name="github_url" class="form-control"
+                    placeholder="https://github.com/..." value="{{ profile.github_url|default:'' }}">
+            </div>
+        </div>
+
+        <div class="dash-grid-2">
+            <div class="form-group">
+                <label for="whatsapp_url">WhatsApp API Link</label>
+                <input type="url" id="whatsapp_url" name="whatsapp_url" class="form-control"
+                    placeholder="https://wa.me/..." value="{{ profile.whatsapp_url|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="instagram_url">Instagram URL</label>
+                <input type="url" id="instagram_url" name="instagram_url" class="form-control"
+                    placeholder="https://instagram.com/..." value="{{ profile.instagram_url|default:'' }}">
+            </div>
+        </div>
+
+        <div class="dash-grid-2">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="facebook_url">Facebook URL</label>
+                <input type="url" id="facebook_url" name="facebook_url" class="form-control"
+                    placeholder="https://facebook.com/..." value="{{ profile.facebook_url|default:'' }}">
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Submission Controls -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 0.5rem; margin-bottom: 2rem;">
+        <button type="submit" name="action" value="save_bio" class="btn btn-primary" style="padding: 0.85rem;">
+            Save All Settings
+        </button>
+
+        {% if profile.bio %}
+        <button type="submit" name="action" value="delete_bio" class="btn btn-danger"
+            style="padding: 0.85rem; background: var(--danger); border-color: var(--danger);"
+            onclick="return confirm('Are you sure you want to delete the professional summary? This will completely hide the About section from the homepage.');">
+            Delete Bio Text
+        </button>
+        {% else %}
+        <button type="button" class="btn btn-secondary" style="padding: 0.85rem; opacity: 0.5; cursor: not-allowed;"
+            disabled>
+            Delete Bio Text
+        </button>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

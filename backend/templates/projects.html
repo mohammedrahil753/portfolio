@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Projects Settings — MR. Admin{% endblock %}
+
+{% block content %}
+<div class="dash-page-header">
+    <h1>Portfolio Settings</h1>
+    <p>Manage the dynamic elements displayed on your portfolio website.</p>
+</div>
+
+<!-- Top tab navigation links -->
+<div class="portfolio-tabs">
+    <a href="{% url 'projects' %}" class="portfolio-tab-item {% if active_page == 'projects' %}active{% endif %}">Projects</a>
+    <a href="{% url 'skills' %}" class="portfolio-tab-item {% if active_page == 'skills' %}active{% endif %}">Skills</a>
+    <a href="{% url 'experience' %}" class="portfolio-tab-item {% if active_page == 'experience' %}active{% endif %}">Experience</a>
+    <a href="{% url 'education' %}" class="portfolio-tab-item {% if active_page == 'education' %}active{% endif %}">Education</a>
+</div>
+
+<div class="dash-grid-1">
+    <!-- Add Project Form Card -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h2 class="dash-card-title" id="form-card-title">Add Portfolio Project</h2>
+        </div>
+        
+        <form method="POST" id="project-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="form-action" value="add">
+            <input type="hidden" name="project_id" id="form-proj-id" value="">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;">
+                <div class="form-group">
+                    <label for="title">Project Title</label>
+                    <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Easy Tickets — Travel Booking Platform" required>
+                </div>
+                <div class="form-group">
+                    <label for="badge">Badge / Category</label>
+                    <input type="text" id="badge" name="badge" class="form-control" placeholder="e.g. Web Application, Personal Portfolio" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="tech_stack">Technologies / Tech Stack (comma-separated list)</label>
+                <input type="text" id="tech_stack" name="tech_stack" class="form-control" placeholder="e.g. Django, Python, SQLite" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Basic Description</label>
+                <textarea id="description" name="description" class="form-control" placeholder="Short overview of the project..." style="min-height: 80px;" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="highlights">Project Highlights (Enter bullet points on separate lines)</label>
+                <textarea id="highlights" name="highlights" class="form-control" placeholder="Developed a full-stack travel booking platform...&#10;Structured a relational database schema..." style="min-height: 100px;"></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;">
+                <div class="form-group">
+                    <label for="github_link">GitHub Link (Optional)</label>
+                    <input type="text" id="github_link" name="github_link" class="form-control" placeholder="e.g. https://github.com/...">
+                </div>
+                <div class="form-group">
+                    <label for="live_link">Live Demo Link (Optional)</label>
+                    <input type="text" id="live_link" name="live_link" class="form-control" placeholder="e.g. https://...">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button type="submit" id="submit-btn" class="btn btn-primary" style="flex: 1;">Add Project Item</button>
+                <button type="button" id="cancel-btn" class="btn btn-secondary" style="display: none; flex: 1;" onclick="cancelEdit()">Cancel Edit</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Active Projects List Card -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <h2 class="dash-card-title">Current Projects List</h2>
+        </div>
+        
+        <div class="dash-table-wrapper">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Project Title & Badge</th>
+                        <th>Tech Stack</th>
+                        <th>Details & Highlights</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if projects %}
+                        {% for project in projects %}
+                        <tr>
+                            <td>
+                                <strong>{{ project.title }}</strong><br>
+                                <span style="font-size: 0.8rem; padding: 2px 6px; border-radius: 4px; background: #e9ecef; color: #495057; display: inline-block; margin-top: 4px;">{{ project.badge }}</span>
+                            </td>
+                            <td><span style="font-size: 0.85rem; color: var(--text-muted); white-space: normal;">{{ project.tech_stack }}</span></td>
+                            <td>
+                                <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">{{ project.description }}</p>
+                                <ul style="padding-left: 1rem; font-size: 0.8rem; color: var(--text-muted); margin: 0;">
+                                    {% for line in project.highlights.splitlines %}
+                                        {% if line.strip %}
+                                        <li>{{ line }}</li>
+                                        {% endif %}
+                                    {% endfor %}
+                                </ul>
+                                {% if project.github_link %}
+                                    <div style="font-size: 0.75rem; margin-top: 4px;">
+                                        <a href="{{ project.github_link }}" target="_blank" style="color: #4f46e5; text-decoration: none;">GitHub Code Link &rarr;</a>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right; vertical-align: top; white-space: nowrap;">
+                                <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; margin-right: 0.25rem;" onclick="editProject('{{ project.id }}', '{{ project.title|escapejs }}', '{{ project.badge|escapejs }}', '{{ project.tech_stack|escapejs }}', '{{ project.description|escapejs }}', '{{ project.highlights|escapejs }}', '{{ project.github_link|escapejs }}', '{{ project.live_link|escapejs }}')">Edit</button>
+                                <form method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this project?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="project_id" value="{{ project.id }}">
+                                    <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+                                No projects added yet. Falling back to default static homepage project cards.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function editProject(id, title, badge, techStack, description, highlights, githubLink, liveLink) {
+    document.getElementById('form-action').value = 'edit';
+    document.getElementById('form-proj-id').value = id;
+    document.getElementById('title').value = title;
+    document.getElementById('badge').value = badge;
+    document.getElementById('tech_stack').value = techStack;
+    document.getElementById('description').value = description;
+    document.getElementById('highlights').value = highlights;
+    document.getElementById('github_link').value = githubLink;
+    document.getElementById('live_link').value = liveLink;
+    
+    document.getElementById('form-card-title').textContent = 'Edit Portfolio Project';
+    document.getElementById('submit-btn').textContent = 'Save Project Item';
+    document.getElementById('cancel-btn').style.display = 'inline-flex';
+    
+    document.getElementById('form-card-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelEdit() {
+    document.getElementById('form-action').value = 'add';
+    document.getElementById('form-proj-id').value = '';
+    document.getElementById('title').value = '';
+    document.getElementById('badge').value = '';
+    document.getElementById('tech_stack').value = '';
+    document.getElementById('description').value = '';
+    document.getElementById('highlights').value = '';
+    document.getElementById('github_link').value = '';
+    document.getElementById('live_link').value = '';
+    
+    document.getElementById('form-card-title').textContent = 'Add Portfolio Project';
+    document.getElementById('submit-btn').textContent = 'Add Project Item';
+    document.getElementById('cancel-btn').style.display = 'none';
+}
+</script>
+{% endblock %}
