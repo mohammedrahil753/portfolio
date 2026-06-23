@@ -7,7 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- SEO Meta Tags -->
-    <title>{{ profile.user.get_full_name|default:"Mohammed Rahil V" }} | {{ profile.title|default:"Python Full Stack & Django Developer" }}</title>
+    <title>{{ profile.user.get_full_name|default:"Mohammed Rahil V" }} | {{ profile.title|default:"Python Full Stack &
+        Django Developer" }}</title>
     <link rel="icon" type="image/svg+xml" href="{% static 'frontend/images/favicon.svg' %}?v=2">
     <meta name="description"
         content="Professional portfolio of {{ profile.user.get_full_name|default:'Mohammed Rahil V' }}, a {{ profile.title|default:'Python Full Stack Developer' }} specializing in Django, REST APIs, MySQL/SQLite databases, and responsive frontends.">
@@ -449,16 +450,33 @@
             transform-origin: center;
             animation: hexPulse 3s ease-in-out infinite;
         }
+
         @keyframes hexPulse {
-            0%, 100% { transform: scale(1); opacity: 0.95; }
-            50% { transform: scale(1.06); opacity: 1; }
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.95;
+            }
+
+            50% {
+                transform: scale(1.06);
+                opacity: 1;
+            }
         }
+
         .avatar-svg {
             animation: floatIcon 6s ease-in-out infinite alternate;
         }
+
         @keyframes floatIcon {
-            from { transform: translateY(0) scale(1); }
-            to { transform: translateY(-3px) scale(1.02); }
+            from {
+                transform: translateY(0) scale(1);
+            }
+
+            to {
+                transform: translateY(-3px) scale(1.02);
+            }
         }
 
         @keyframes pulse-dot {
@@ -1852,7 +1870,8 @@
                 <h1 class="hero-title">Hi, I'm <span>{{ profile.user.get_full_name|default:"Mohammed Rahil V" }}</span>
                 </h1>
                 <p class="hero-desc">
-                    {{ profile.bio|default:"Python Full Stack Developer with hands-on experience building scalable web applications using Python, Django, JavaScript, and MySQL and SQLite." }}
+                    {{ profile.bio|default:"Python Full Stack Developer with hands-on experience building scalable web
+                    applications using Python, Django, JavaScript, and MySQL and SQLite." }}
                 </p>
                 <div class="hero-actions">
                     <a href="#projects" class="btn btn-primary">Explore Projects</a>
@@ -1865,7 +1884,8 @@
                 <div class="visual-box profile-card">
                     <div class="profile-avatar-container">
                         <div class="profile-avatar" style="overflow: hidden;">
-                            <img src="{% static 'frontend/images/profile_avatar.png' %}" alt="Mohammed Rahil V Avatar" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                            <img src="{% static 'frontend/images/profile_avatar.png' %}" alt="Mohammed Rahil V Avatar"
+                                style="width: 100%; height: 100%; object-fit: cover; display: block;">
                         </div>
                         <div class="status-indicator-dot online"></div>
                     </div>
@@ -2432,7 +2452,8 @@
         style="border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
         <div class="container">
             <h2 class="section-title">Resume</h2>
-            <div class="resume-actions-bar" style="display: flex; justify-content: center; gap: 1.2rem; margin-bottom: 2.5rem;">
+            <div class="resume-actions-bar"
+                style="display: flex; justify-content: center; gap: 1.2rem; margin-bottom: 2.5rem;">
                 {% if has_resume %}
                 <a href="/media/resume.pdf" download="Resume.pdf" class="btn btn-primary"
                     style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
@@ -2521,7 +2542,13 @@
                         <h4 class="resume-block-title">Professional Summary</h4>
                         <p
                             style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; text-align: justify; margin-top: 0.5rem;">
-                            {{ profile.bio|default:"Python Full Stack Developer with hands-on experience building scalable web applications using Python, Django, JavaScript, and MySQL and SQLite. Completed an intensive full-stack development internship at Zoople Technologies, independently delivering 3+ end-to-end projects covering authentication, CRUD operations, and admin dashboards. Strong foundation in MVT architecture, RESTful API design, responsive UI development, and relational database management. Quick learner seeking to contribute to a dynamic engineering team as a Python Developer." }}
+                            {{ profile.bio|default:"Python Full Stack Developer with hands-on experience building
+                            scalable web applications using Python, Django, JavaScript, and MySQL and SQLite. Completed
+                            an intensive full-stack development internship at Zoople Technologies, independently
+                            delivering 3+ end-to-end projects covering authentication, CRUD operations, and admin
+                            dashboards. Strong foundation in MVT architecture, RESTful API design, responsive UI
+                            development, and relational database management. Quick learner seeking to contribute to a
+                            dynamic engineering team as a Python Developer." }}
                         </p>
                     </div>
 
