@@ -7,8 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- SEO Meta Tags -->
-    <title>{{ profile.user.get_full_name|default:"Mohammed Rahil V" }} | {{ profile.title|default:"Python Full Stack &
-        Django Developer" }}</title>
+    <title>{{ profile.user.get_full_name|default:"Mohammed Rahil V" }} | {{ profile.title|default:"Python Full Stack & Django Developer" }}</title>
     <link rel="icon" type="image/svg+xml" href="{% static 'frontend/images/favicon.svg' %}?v=2">
     <meta name="description"
         content="Professional portfolio of {{ profile.user.get_full_name|default:'Mohammed Rahil V' }}, a {{ profile.title|default:'Python Full Stack Developer' }} specializing in Django, REST APIs, MySQL/SQLite databases, and responsive frontends.">
@@ -2455,7 +2454,7 @@
             <div class="resume-actions-bar"
                 style="display: flex; justify-content: center; gap: 1.2rem; margin-bottom: 2.5rem;">
                 {% if has_resume %}
-                <a href="/media/resume.pdf" download="Resume.pdf" class="btn btn-primary"
+                <a href="{% url 'download_resume' %}" class="btn btn-primary"
                     style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                         stroke="currentColor" style="width: 20px; height: 20px;">

@@ -143,3 +143,13 @@ def home(request):
     }
 
     return render(request, 'home.html', context)
+
+
+from django.http import FileResponse, Http404
+
+def download_resume(request):
+    resume_path = os.path.join(settings.MEDIA_ROOT, 'resume.pdf')
+    if os.path.exists(resume_path):
+        return FileResponse(open(resume_path, 'rb'), as_attachment=True, filename='Resume.pdf')
+    raise Http404("Resume not found")
+
